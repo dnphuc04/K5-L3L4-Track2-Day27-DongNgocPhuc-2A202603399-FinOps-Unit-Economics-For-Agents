@@ -30,3 +30,24 @@ pytest ex04_prompt_caching -q
 2. Vì sao layout "order ID lên đầu" làm hit rate gần như về 0 mà vẫn phải trả write premium?
 3. Sau khi cache, output chiếm khoảng bao nhiêu phần cost của request? Đòn bẩy tiếp theo là gì?
 4. (Lab, tuỳ chọn) Lặp lại thí nghiệm thứ tự prefix trên llama.cpp: so hit rate và time-to-first-token giữa hai layout.
+
+## Benchmark llama.cpp
+
+Lần đo dùng [llama.cpp b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) và
+[SmolLM2-135M-Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF)
+trên CPU Ryzen 7 H 255. Hai layout dùng chung nội dung và chuỗi 10 mã đơn. Mỗi layout có một slot
+đã warm up riêng, và hai layout chạy xen kẽ. Tắt bộ nhớ cache prompt toàn cục để đo tái sử dụng KV
+từ request ngay trước trong cùng slot. TTFT tính từ lúc gửi request đến khi client nhận nội dung đầu tiên.
+
+| Layout | Request tái dùng >50% token | Tỷ lệ token tái dùng | TTFT trung vị |
+|---|---:|---:|---:|
+| Prefix ổn định trước | 9/10 | 88.7% | 138.1 ms |
+| Order ID trước | 0/10 | 0.2% | 2.485,6 ms |
+
+Số liệu từng request nằm trong [llama_prefix_benchmark.csv](../llama_prefix_benchmark.csv).
+Chạy hai lệnh dưới đây trong hai terminal, từ thư mục `exercises`.
+
+```text
+llama-server -m MODEL.gguf --host 127.0.0.1 --port 8080 -c 8192 -np 2 -t 6 -ngl 0 --cache-ram 0
+python ex04_prompt_caching/benchmark_llama.py --output llama_prefix_benchmark.csv
+```

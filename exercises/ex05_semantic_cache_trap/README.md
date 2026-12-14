@@ -37,6 +37,16 @@ pytest ex05_semantic_cache_trap -q
 Chép hàm `get_embedding` từ `semantic_cache.py` (cần biến môi trường `GEMINI_API_KEY`), rồi gọi
 `score_pairs(load_pairs(), embed_fn=get_embedding)`. Lưu ý: đừng `import semantic_cache`, vì file đó chạy demo ngay khi được import.
 
+Script benchmark dùng SDK Google Gen AI và đọc khóa từ `GEMINI_API_KEY` hoặc `GOOGLE_API_KEY`
+trong môi trường. Từ thư mục `exercises`, chạy:
+
+```bash
+python -m pip install -r ../requirements.txt
+python ex05_semantic_cache_trap/benchmark_gemini.py --output gemini_near_miss.md
+```
+
+Báo cáo so sánh hai embedding ở cùng bốn ngưỡng, với entity guard bật và tắt.
+
 ## Câu hỏi (trả lời trong `ANSWERS.md`)
 
 1. Ở ngưỡng 0.85 (ngưỡng trong `semantic_cache.py`), false-hit rate là bao nhiêu? Một false hit gây hậu quả gì cho khách hàng?
